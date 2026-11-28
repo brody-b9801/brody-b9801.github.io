@@ -4,6 +4,7 @@ import gardenGuardianImg from '../images/GardenGuardian.webp'
 import capsuleClashImg from '../images/capsule-clash.webp'
 import ivrImg from '../images/vex_thumbnail.webp'
 import knossosImg from '../images/knossosCapitalist.webp'
+import flap2fitImg from '../images/flap2fitThumbnail.webp'
 import headshotImg from '../images/headshot.jpg'
 
 const placeholder = `${import.meta.env.BASE_URL}thumbnails/placeholder.svg`
@@ -31,11 +32,11 @@ export const sections = [
       },
       {
         title: 'Flap2Fit',
-        description: 'A motion-controlled Unity game: flap your arms to fly, tracked by webcam with MediaPipe.',
+        description: 'A motion-controlled 3D Unity game built in just a few days with MediaPipe webcam tracking and a custom WebGL template.',
         url: 'https://brody-b9801.github.io/Flap2Fit/',
         embedUrl: 'https://brody-b9801.github.io/Flap2Fit/',
         repo: 'https://github.com/brody-b9801/Flap2Fit',
-        thumbnail: placeholder,
+        thumbnail: flap2fitImg,
       },
       {
         title: 'Garden Guardian',
