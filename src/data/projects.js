@@ -32,8 +32,8 @@ export const sections = [
       {
         title: 'Flap2Fit',
         description: 'A motion-controlled Unity game: flap your arms to fly, tracked by webcam with MediaPipe.',
-        url: 'https://brody-b9801.itch.io/flap2fit',
-        embedUrl: 'https://itch.io/embed-upload/20619510',
+        url: 'https://brody-b9801.github.io/Flap2Fit/',
+        embedUrl: 'https://brody-b9801.github.io/Flap2Fit/',
         repo: 'https://github.com/brody-b9801/Flap2Fit',
         thumbnail: placeholder,
       },
