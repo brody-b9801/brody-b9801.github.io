@@ -195,7 +195,7 @@ export default function App() {
               className="popupFrame"
               src={open.embedUrl}
               title={open.title}
-              allow="autoplay; fullscreen; gamepad"
+              allow="autoplay; fullscreen; gamepad; camera"
               allowFullScreen
             />
           </div>
