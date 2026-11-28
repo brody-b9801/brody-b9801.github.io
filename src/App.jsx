@@ -1,13 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { sections, site } from './data/projects.js'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { sections as allSections, site } from './data/projects.js'
 
-// Navbar alignment to try out: 'spread' (edge to edge), 'column' (lined up
-// with the content column), or 'centered' (title above centered links).
-const NAV_LAYOUT = 'centered'
-
-// Nav link underline dash size in px; keep in sync with .navDashes in index.css.
-const DASH_WIDTH = 6
-const DASH_GAP = 4
+// Sections marked hidden in projects.js are left off the page and navbar.
+const sections = allSections.filter((section) => !section.hidden)
 
 export default function App() {
   const [open, setOpen] = useState(null)
@@ -23,48 +18,43 @@ export default function App() {
     }
   }, [open])
 
-  // Sections fade and rise in the first time they scroll into view. Runs
-  // before paint so sections don't flash visible and then hide.
+  // Collapse the links into a dropdown menu when the title and the full row
+  // of links (measured from a hidden copy) don't fit side by side.
+  const [collapsed, setCollapsed] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // The first batch is whatever is on screen at load. Sections in it wait
-    // a beat (--reveal-offset) so they come in after the top content.
-    let firstBatch = true
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          if (firstBatch && entry.target.tagName === 'SECTION') {
-            entry.target.style.setProperty('--reveal-offset', '0.4s')
-          }
-          entry.target.classList.add('visible')
-          observer.unobserve(entry.target)
-        })
-        firstBatch = false
-      },
-      { rootMargin: '0px 0px -10% 0px' },
-    )
-    document.querySelectorAll('.hero, section').forEach((section) => {
-      section.classList.add('reveal')
-      observer.observe(section)
+    const navbar = document.querySelector('.navbar')
+    const title = navbar.querySelector('.navTitle')
+    const measure = navbar.querySelector('.navMeasure')
+    const observer = new ResizeObserver(() => {
+      const style = getComputedStyle(navbar)
+      const available = navbar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const needed = title.scrollWidth + parseFloat(style.columnGap) + measure.scrollWidth
+      setCollapsed(needed > available)
+      document.documentElement.style.setProperty('--nav-height', `${navbar.offsetHeight}px`)
     })
+    observer.observe(navbar)
+    observer.observe(measure)
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    const navbar = document.querySelector('.navbar')
-    const items = [...navbar.querySelectorAll('.navLinks li')]
-    const observer = new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--nav-height', `${navbar.offsetHeight}px`)
-      // Mark links that start a wrapped line so their divider can be hidden.
-      items.forEach((item, i) => {
-        item.classList.toggle('lineStart', i > 0 && item.offsetTop !== items[i - 1].offsetTop)
-      })
-    })
-    observer.observe(navbar)
-    items.forEach((item) => observer.observe(item))
-    return () => observer.disconnect()
-  }, [])
+    if (!collapsed) setMenuOpen(false)
+  }, [collapsed])
+
+  // Close the dropdown on Escape or a click outside the navbar.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
+    const onClick = (e) => !e.target.closest('.navbar') && setMenuOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('click', onClick)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onClick)
+    }
+  }, [menuOpen])
 
   // Slide the navbar away when scrolling down past it, and back on scroll up.
   useEffect(() => {
@@ -90,14 +80,41 @@ export default function App() {
 
   return (
     <>
-      <nav className={`navbar navbar-${NAV_LAYOUT}`}>
+      <nav className={`navbar${collapsed ? ' navCollapsed' : ''}${menuOpen ? ' navMenuOpen' : ''}`}>
         <a className="navTitle" href="#top">
           <h1>{site.name}</h1>
         </a>
-        <ul className="navLinks">
+        {collapsed && (
+          <button
+            className={menuOpen ? 'navMenuButton popupButton closeButton' : 'navMenuButton'}
+            aria-label={menuOpen ? 'Close menu' : 'Menu'}
+            aria-expanded={menuOpen}
+            aria-controls="navLinks"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? '✕' : (
+              <>
+                <span />
+                <span />
+                <span />
+              </>
+            )}
+          </button>
+        )}
+        <ul className="navLinks" id="navLinks">
           {sections.map((section) => (
             <li key={section.title}>
-              <NavLink href={`#${sectionId(section)}`}>{section.title}</NavLink>
+              <a href={`#${sectionId(section)}`} onClick={() => setMenuOpen(false)}>
+                {section.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {/* Hidden single-row copy of the links, measured to decide when to collapse. */}
+        <ul className="navLinks navMeasure" aria-hidden="true">
+          {sections.map((section) => (
+            <li key={section.title}>
+              <a>{section.title}</a>
             </li>
           ))}
         </ul>
@@ -207,35 +224,4 @@ export default function App() {
 
 function sectionId(section) {
   return section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-}
-
-// A nav link whose underline is a row of dashes that appear from the center
-// outward on hover. The dash count is measured to fit the link's text width.
-function NavLink({ href, children }) {
-  const ref = useRef(null)
-  const [dashes, setDashes] = useState(0)
-
-  useLayoutEffect(() => {
-    const link = ref.current
-    const observer = new ResizeObserver(() => {
-      const padding = parseFloat(getComputedStyle(link).paddingLeft) * 2
-      const count = Math.floor((link.clientWidth - padding + DASH_GAP) / (DASH_WIDTH + DASH_GAP))
-      // Keep the count odd so there is always a single center dash.
-      setDashes(Math.max(1, count % 2 ? count : count - 1))
-    })
-    observer.observe(link)
-    return () => observer.disconnect()
-  }, [])
-
-  const middle = (dashes - 1) / 2
-  return (
-    <a ref={ref} href={href}>
-      {children}
-      <span className="navDashes" aria-hidden="true" style={{ '--max': middle }}>
-        {Array.from({ length: dashes }, (_, i) => (
-          <span key={i} style={{ '--d': Math.abs(i - middle) }} />
-        ))}
-      </span>
-    </a>
-  )
 }

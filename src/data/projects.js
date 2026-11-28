@@ -96,11 +96,13 @@ export const sections = [
   },
   {
     title: 'Analog Games',
+    hidden: true,
     description: 'Board and card games, no screen required.',
     projects: [],
   },
   {
     title: 'Links',
+    hidden: true,
     description: 'Other places to find me and my work.',
     projects: [],
   },
