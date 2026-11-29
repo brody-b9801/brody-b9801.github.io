@@ -62,7 +62,7 @@ export const sections = [
         title: 'Knossos Capitalist',
         description: 'My CLCV 220 (Classical Civilizations) final project, a palatial economy simulator built in Unity.',
         url: 'https://brody-b9801.itch.io/knossos-capitalist',
-        embedUrl: 'https://itch.io/embed-upload/15783378',
+        embedUrl: 'https://brody-b9801.github.io/Knossos-Capitalist/',
         thumbnail: knossosImg,
         alt: 'Knossos Capitalist title art: the Minoan palace of Knossos under a blue banner',
         thumbnailBg: '#6385eb',
